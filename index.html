@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simuladão DETRAN-DF</title>
+<meta name="claude:search" content="Simulado interativo para a prova teórica da CNH, com cinco provas de 30 questões de múltipla escolha sobre legislação de trânsito, direção defensiva, primeiros socorros e meio ambiente. O aluno escolhe uma prova, responde com cronômetro ou em modo estudo e vê a nota, o gabarito comentado e os erros por tema. Cada resposta no modo estudo traz o link da fonte oficial, e há uma aba de leitura com o resumo de todo o conteúdo cobrado. Parece uma prova de autoescola com o visual verde e amarelo das placas de trânsito.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--g2:#00604f;--y:#ffd21f;--c:#ff6f59;--ok:#1a8f5c;--bg:light-dark(#ffffff,#0b1a17);--card:light-dark(#f3f6f4,#13261f);--ink:light-dark(#0d1f1b,#e9f2ee);--mut:light-dark(#4d615b,#9fb5ad);--line:light-dark(#d6e0dc,#24413a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:0}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--g);color:#fff;padding:34px 0 30px}
+#top h1{font-size:clamp(32px,6vw,50px)}
+#top p{margin:10px 0 0;color:#e6f5c8;max-width:62ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.facts span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:14px}
+.facts b{color:var(--y)}
+.tabs{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+.tabs button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 18px}
+.tabs button.on{background:var(--y);color:#1b1600;border-color:var(--y);font-weight:700}
+</style>
+<header id="top"><div class="wrap">
+<h1>Simuladão DETRAN-DF</h1>
+<p>Cinco provas de 30 questões no formato da prova teórica da nova CNH: quatro alternativas, uma correta. Precisa acertar 20 de 30 para passar.</p>
+<div class="facts"><span><b>30</b> questões por prova</span><span><b>20</b> acertos para aprovar</span><span><b>80 min</b> de prova</span><span><b>150</b> questões ao todo</span></div>
+<nav class="tabs"><button class="on" data-t="menu">Simulado</button><button data-t="leit">Leitura: tudo que cai</button></nav>
+</div></header>
+
+<style>
+#menu{padding:28px 0 40px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin-top:14px}
+.pick{background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:left;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pick strong{font-family:"Inter Tight";font-size:20px}
+.pick small{color:var(--mut);font-size:14px}
+.pick.on{border-color:var(--g2);box-shadow:inset 0 0 0 1px var(--g2)}
+.modes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.mode{background:var(--card);border:2px solid var(--line);color:var(--ink);padding:10px 16px}
+.mode.on{border-color:var(--g2);background:var(--g2);color:#fff}
+.go{background:var(--y);color:#1b1600;font-weight:700;padding:12px 26px;margin-top:22px;font-size:17px}
+.lbl{font-weight:600;margin-top:26px;display:block}
+.note{color:var(--mut);font-size:14px;margin-top:8px}
+</style>
+<main id="menu" class="wrap">
+<h2 style="font-size:26px">Escolha a prova</h2>
+<div class="row" id="picks"></div>
+<span class="lbl">Como você quer fazer?</span>
+<div class="modes">
+<button class="mode on" data-m="prova">Modo prova: cronômetro e gabarito no fim</button>
+<button class="mode" data-m="estudo">Modo estudo: corrige na hora e explica</button>
+</div>
+<button class="go" id="start">Começar</button>
+<p class="note">Questões elaboradas com base no CTB, nos manuais oficiais e no conteúdo do curso teórico (Portaria Senatran 923/2025). Não são as questões oficiais do banco da Senatran. No modo estudo, cada resposta mostra a fonte oficial. As alternativas mudam de ordem a cada tentativa.</p>
+</main>
+
+<style>
+#leit{display:none;padding:10px 0 60px;max-width:820px}
+#leit h1{font-size:clamp(28px,5vw,40px);margin:24px 0 10px}
+#leit h2{font-size:26px;margin:40px 0 10px;padding-top:14px;border-top:3px solid var(--g2)}
+#leit h3{font-size:19px;margin:26px 0 8px}
+#leit blockquote{margin:12px 0;padding:8px 12px;background:var(--card);border-left:4px solid var(--y);border-radius:0 8px 8px 0;font-size:14px}
+#leit a,.src a{color:var(--g2);font-weight:600}
+:root[data-theme=dark] #leit a,:root[data-theme=dark] .src a{color:#7fd8b9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #leit a,:root:not([data-theme=light]) .src a{color:#7fd8b9}}
+#leit table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+#leit th,#leit td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+#leit th{background:var(--card)}
+#leit ul,#leit ol{padding-left:22px}#leit li{margin:4px 0}
+#toc{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+#toc a{font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;background:var(--card)}
+.src{font-size:14px;margin-top:8px;color:var(--mut)}
+</style>
+<main id="leit" class="wrap"><div id="toc"></div><div id="leitbody"></div></main>
+
+<style>
+#quiz{display:none;padding:20px 0 50px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--g2);width:0}
+#timer{font-variant-numeric:tabular-nums;font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+#q{font-size:clamp(20px,3vw,24px);margin:16px 0 18px;font-family:"Inter Tight";font-weight:700;line-height:1.25}
+.opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);color:var(--ink);padding:12px 14px;margin-bottom:10px;align-items:flex-start}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.opt.sel{border-color:var(--g2)}
+.opt.sel b{background:var(--g2);color:#fff;border-color:var(--g2)}
+.opt.right{border-color:var(--ok);background:light-dark(#e3f5ec,#123a29)}
+.opt.wrong{border-color:var(--c);background:light-dark(#ffece8,#3d1c16)}
+#exp{display:none;border-left:4px solid var(--y);background:var(--card);padding:12px 14px;border-radius:0 10px 10px 0;margin-top:6px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{background:var(--card);border:2px solid var(--line);color:var(--ink);padding:10px 18px}
+.btn.pri{background:var(--g2);border-color:var(--g2);color:#fff;font-weight:600}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.grid button{min-height:36px;width:40px;padding:0;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px}
+.grid button.done{background:var(--g2);color:#fff;border-color:var(--g2)}
+.grid button.cur{outline:2px solid var(--y)}
+.grid button.r{background:var(--ok);color:#fff;border-color:var(--ok)}
+.grid button.w{background:var(--c);color:#fff;border-color:var(--c)}
+</style>
+<section id="quiz">
+<div class="bar"><div class="wrap">
+<span id="title" style="font-weight:600"></span>
+<span><span id="count"></span> · <span id="timer"></span></span>
+<div class="prog" style="flex-basis:100%"><i id="pg"></i></div>
+</div></div>
+<div class="wrap">
+<div style="margin-top:16px"><span class="tag" id="tema"></span></div>
+<div id="q"></div>
+<div id="opts"></div>
+<div id="exp"></div>
+<div class="nav">
+<button class="btn" id="prev">Anterior</button>
+<button class="btn pri" id="next">Próxima</button>
+<button class="btn" id="finish" style="margin-left:auto">Entregar prova</button>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+</section>
+
+<style>
+#res{display:none;padding-bottom:50px}
+#hero{padding:34px 0;color:#fff}
+#hero h2{font-size:clamp(32px,6vw,50px)}
+#hero p{margin:8px 0 0;font-size:18px}
+.big{font-family:"Inter Tight";font-size:clamp(60px,12vw,96px);font-weight:800;line-height:1}
+.temas{margin:26px 0}
+.trow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 60px;gap:10px;align-items:center;margin-bottom:10px;font-size:15px}
+.track{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--g2)}
+.rev{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.rev h3{font-size:17px;font-family:Inter;font-weight:600;line-height:1.35;margin:6px 0 8px}
+.rev p{margin:4px 0;font-size:15px}
+.rev .x{color:var(--c)}.rev .v{color:var(--ok);font-weight:600}
+</style>
+<section id="res">
+<div id="hero"><div class="wrap"><div class="big" id="score"></div><h2 id="verdict"></h2><p id="sub"></p></div></div>
+<div class="wrap">
+<div class="nav"><button class="btn pri" id="again">Refazer esta prova</button><button class="btn" id="home">Escolher outra</button><button class="btn" id="onlyErr">Treinar só as que errei</button></div>
+<h2 style="font-size:24px;margin-top:30px">Acertos por tema</h2>
+<div class="temas" id="temas"></div>
+<h2 style="font-size:24px">Gabarito comentado</h2>
+<p class="note" id="revnote"></p>
+<div id="review" style="margin-top:12px"></div>
+</div>
+</section>
+
+<script src="dados/fontes.js"></script>
+<script src="dados/questoes.js"></script>
+<script src="dados/leitura.js"></script>
+<script>
+{
+const BANK=window.BANK,F=window.FONTES;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const src=q=>{const f=F[q.f];return f?`<div class="src">Fonte oficial: <a href="${f.url}" target="_blank" rel="noopener">${esc(f.nome)}</a>${q.r?' – '+esc(q.r):''}</div>`:''};
+const inl=t=>esc(t).replace(/\[\[(\w+)\]\]/g,(m,k)=>F[k]?`<a href="${F[k].url}" target="_blank" rel="noopener">${esc(F[k].nome)}</a>`:m).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+function md(txt){const out=[],ls=txt.trim().split('\n');let i=0,n=0;const toc=[];
+ while(i<ls.length){let l=ls[i];
+  if(!l.trim()){i++;continue}
+  let m=l.match(/^(#{1,3}) (.*)/);
+  if(m){const lv=m[1].length;if(lv===2){const id='s'+(++n);toc.push([id,m[2]]);out.push(`<h2 id="${id}">${inl(m[2])}</h2>`)}else out.push(`<h${lv}>${inl(m[2])}</h${lv}>`);i++;continue}
+  if(l.startsWith('> ')){out.push(`<blockquote>${inl(l.slice(2))}</blockquote>`);i++;continue}
+  if(l.startsWith('|')){const rows=[];while(i<ls.length&&ls[i].startsWith('|')){rows.push(ls[i]);i++}
+   const cells=r=>r.slice(1,-1).split('|').map(c=>c.trim());const h=cells(rows[0]);
+   out.push('<div class="scroll"><table class="stack"><thead><tr>'+h.map(c=>`<th>${inl(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(2).map(r=>'<tr>'+cells(r).map((c,j)=>`<td data-l="${esc(h[j])}">${inl(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>');continue}
+  if(/^(- |\d+\. )/.test(l)){const ol=/^\d/.test(l),it=[];
+   while(i<ls.length&&/^(- |\d+\. |  - )/.test(ls[i])){const s=ls[i];if(s.startsWith('  - ')&&it.length)it[it.length-1].sub.push(s.slice(4));else it.push({t:s.replace(/^(- |\d+\. )/,''),sub:[]});i++}
+   const tag=ol?'ol':'ul';out.push(`<${tag}>`+it.map(x=>`<li>${inl(x.t)}${x.sub.length?'<ul>'+x.sub.map(y=>`<li>${inl(y)}</li>`).join('')+'</ul>':''}</li>`).join('')+`</${tag}>`);continue}
+  const p=[];while(i<ls.length&&ls[i].trim()&&!/^(#|> |\||- |\d+\. )/.test(ls[i])){p.push(ls[i]);i++}out.push(`<p>${inl(p.join(' '))}</p>`)}
+ return{html:out.join(''),toc}}
+const LD=md(window.LEITURA||'');
+$('leitbody').innerHTML=LD.html;
+$('toc').innerHTML=LD.toc.map(([id,t])=>`<a href="#${id}">${esc(t)}</a>`).join('');
+$('toc').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({behavior:'smooth'})};
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('menu').style.display=t==='menu'?'block':'none';$('leit').style.display=t==='leit'?'block':'none'}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+let best={};try{best=JSON.parse(localStorage.getItem('sdf-best')||'{}')}catch(e){}
+
+const OPTS=[
+ ...BANK.map((p,i)=>({k:'p'+(i+1),t:'Prova '+(i+1),d:'30 questões',get:()=>p})),
+ {k:'mix',t:'Prova surpresa',d:'30 sorteadas das 150',get:()=>shuf(BANK.flat()).slice(0,30)},
+ {k:'all',t:'Simuladão completo',d:'As 150 questões',get:()=>BANK.flat()}
+];
+let sel='p1',mode='prova',Q=[],ans=[],cur=0,t0=0,tick=null,limit=0,label='',lastErr=[];
+
+function drawPicks(){
+ $('picks').innerHTML=OPTS.map(o=>`<button class="pick${o.k===sel?' on':''}" data-k="${o.k}"><strong>${o.t}</strong><small>${o.d}${best[o.k]!=null?' · melhor: '+best[o.k]+'%':''}</small></button>`).join('');
+}
+drawPicks();
+$('picks').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;sel=b.dataset.k;drawPicks()};
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b))});
+
+function start(list,name){
+ Q=list.map(q=>{const o=shuf([0,1,2,3]);return{tema:q[0],q:q[1],o:o.map(i=>q[2+i]),c:o.indexOf(0),e:q[6],f:q[7],r:q[8],raw:q}});
+ ans=Q.map(()=>null);cur=0;label=name;
+ limit=Math.round(Q.length*80/30)*60;t0=Date.now();
+ clearInterval(tick);tick=setInterval(time,1000);time();
+ $('menu').style.display='none';$('leit').style.display='none';$('res').style.display='none';$('top').style.display='none';$('quiz').style.display='block';
+ show();window.scrollTo(0,0);
+}
+$('start').onclick=()=>{const o=OPTS.find(x=>x.k===sel);start(o.get(),o.t)};
+
+function time(){
+ const s=Math.floor((Date.now()-t0)/1000);
+ if(mode==='prova'){const r=Math.max(0,limit-s);$('timer').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');if(r===0)finish()}
+ else $('timer').textContent='modo estudo';
+}
+
+function show(){
+ const q=Q[cur],a=ans[cur],L='ABCD';
+ $('title').textContent=label;$('count').textContent=`Questão ${cur+1} de ${Q.length}`;
+ $('pg').style.width=(ans.filter(x=>x!==null).length/Q.length*100)+'%';
+ $('tema').textContent=q.tema;$('q').textContent=q.q;
+ const lock=mode==='estudo'&&a!==null;
+ $('opts').innerHTML=q.o.map((t,i)=>{let c='opt';if(a===i)c+=' sel';if(lock){if(i===q.c)c+=' right';else if(a===i)c+=' wrong'}return `<button class="${c}" data-i="${i}"><b>${L[i]}</b><span>${esc(t)}</span></button>`}).join('');
+ $('exp').style.display=lock?'block':'none';
+ if(lock)$('exp').innerHTML=(a===q.c?'<strong>Certo!</strong> ':'<strong>Errado.</strong> Correta: '+L[q.c]+'. ')+esc(q.e)+src(q);
+ $('prev').disabled=cur===0;$('next').textContent=cur===Q.length-1?'Ver resultado':'Próxima';
+ $('grid').innerHTML=Q.map((x,i)=>{let c='';if(ans[i]!==null){c=mode==='estudo'?(ans[i]===x.c?'r':'w'):'done'}if(i===cur)c+=' cur';return `<button class="${c}" data-g="${i}">${i+1}</button>`}).join('');
+}
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(mode==='estudo'&&ans[cur]!==null)return;ans[cur]=+b.dataset.i;show()};
+$('grid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;cur=+b.dataset.g;show()};
+$('prev').onclick=()=>{if(cur>0){cur--;show()}};
+$('next').onclick=()=>{if(cur<Q.length-1){cur++;show()}else finish()};
+$('finish').onclick=()=>{const n=ans.filter(x=>x===null).length;if(n&&!$('finish').dataset.ok){$('finish').dataset.ok=1;$('finish').textContent=`Faltam ${n}. Entregar mesmo assim?`;setTimeout(()=>{delete $('finish').dataset.ok;$('finish').textContent='Entregar prova'},4000);return}finish()};
+document.addEventListener('keydown',e=>{if($('quiz').style.display!=='block')return;const k=e.key.toUpperCase();const i='ABCD'.indexOf(k);if(i>=0&&k.length===1){if(!(mode==='estudo'&&ans[cur]!==null)){ans[cur]=i;show()}}else if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
+
+function finish(){
+ clearInterval(tick);delete $('finish').dataset.ok;$('finish').textContent='Entregar prova';
+ const ok=Q.filter((q,i)=>ans[i]===q.c).length,n=Q.length,pct=Math.round(ok/n*100),need=Math.ceil(n*20/30),pass=ok>=need;
+ if(best[sel]==null||pct>best[sel]){best[sel]=pct;try{localStorage.setItem('sdf-best',JSON.stringify(best))}catch(e){}}
+ $('quiz').style.display='none';$('res').style.display='block';$('top').style.display='none';
+ $('hero').style.background=pass?'var(--g)':'#8f2a1c';
+ $('score').textContent=ok+'/'+n;
+ $('verdict').textContent=pass?'Aprovado!':'Ainda não deu';
+ const s=Math.floor((Date.now()-t0)/1000);
+ $('sub').textContent=`${pct}% de acertos · mínimo para passar: ${need} · tempo: ${Math.floor(s/60)} min ${s%60} s`;
+ const T={};Q.forEach((q,i)=>{T[q.tema]=T[q.tema]||[0,0];T[q.tema][1]++;if(ans[i]===q.c)T[q.tema][0]++});
+ $('temas').innerHTML=Object.entries(T).map(([k,[a,b]])=>`<div class="trow"><span>${esc(k)}</span><div class="track"><i style="width:${a/b*100}%"></i></div><span>${a}/${b}</span></div>`).join('');
+ lastErr=Q.filter((q,i)=>ans[i]!==q.c).map(q=>q.raw);
+ $('onlyErr').style.display=lastErr.length?'':'none';
+ $('revnote').textContent=lastErr.length?`Você errou ou deixou em branco ${lastErr.length}. Elas aparecem primeiro.`:'Gabaritou! Todas as questões abaixo.';
+ const L='ABCD';
+ const order=Q.map((q,i)=>i).sort((a,b)=>(ans[a]===Q[a].c)-(ans[b]===Q[b].c));
+ $('review').innerHTML=order.map(i=>{const q=Q[i],a=ans[i],r=a===q.c;return `<div class="rev"><span class="tag">${i+1} · ${esc(q.tema)}</span><h3>${esc(q.q)}</h3>${r?'':`<p class="x">Sua resposta: ${a===null?'em branco':L[a]+') '+esc(q.o[a])}</p>`}<p class="v">Correta: ${L[q.c]}) ${esc(q.o[q.c])}</p><p>${esc(q.e)}</p>${src(q)}</div>`}).join('');
+ window.scrollTo(0,0);
+}
+$('again').onclick=()=>{const o=OPTS.find(x=>x.k===sel);start(o.get(),o.t)};
+$('home').onclick=()=>{$('res').style.display='none';$('top').style.display='';tab('menu');drawPicks();window.scrollTo(0,0)};
+$('onlyErr').onclick=()=>start(shuf(lastErr),'Revisão dos erros');
+}
+</script>
+</body>
+</html>
